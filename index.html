@@ -193,6 +193,21 @@ main{max-width:none!important;margin:0!important;padding:0!important}
 
 
 <style id="wasl-restore-inner-page-spacing">main>section:not(#shop){max-width:1240px;margin:0 auto!important;padding:26px 20px 40px}@media(max-width:650px){main>section:not(#shop){padding:16px 12px 30px}}</style>
+
+<style id="wasl-ai-assistant-style">
+.wa-fab{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;padding:13px 19px;background:#176b48;color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer}
+.wa-panel{position:fixed;right:18px;bottom:78px;z-index:9999;width:min(390px,calc(100vw - 24px));height:min(570px,calc(100dvh - 110px));background:#fff;border:1px solid #dbe5df;border-radius:18px;box-shadow:0 14px 48px #0003;display:flex;flex-direction:column;overflow:hidden;direction:rtl;color:#18251e}
+.wa-panel.hidden{display:none}.wa-head{background:#176b48;color:#fff;padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
+.wa-head button{background:#ffffff22;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:20px}
+.wa-messages{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:9px;background:#f7faf8}
+.wa-msg{max-width:88%;padding:10px 12px;border-radius:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.wa-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e4ebe6}.wa-msg.user{align-self:flex-end;background:#e1f2e8;color:#17452f}
+.wa-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #e5ece7;background:#fff}
+.wa-compose input{min-width:0;flex:1;border:1px solid #d5e0d9;border-radius:10px;padding:11px;font:inherit}
+.wa-compose button{border:0;border-radius:10px;background:#176b48;color:#fff;padding:0 15px;font-weight:700}
+.wa-compose button:disabled{opacity:.55}
+@media(max-width:520px){.wa-fab{right:12px;bottom:12px}.wa-panel{right:8px;bottom:68px;width:calc(100vw - 16px);height:min(72dvh,590px)}}
+</style>
 </head>
 <body>
 <header><img class="brand-image" src="assets/wasl-logo.webp?v=2" alt="شعار وصل WASL"><div class="head-actions"><button onclick="go('shop')">المتجر</button><button onclick="go('cart')">السلة <span id="cartCount">0</span></button><button onclick="go('account')">حسابي</button><button id="settingsToggle" onclick="toggleSettingsMenu()" aria-haspopup="true" aria-expanded="false">⚙️ الإعدادات</button><button onclick="go('seller')">بوابة التاجر</button><button id="adminNav" class="hidden" onclick="go('admin')">الإدارة</button><button id="authButton" onclick="openAuth()">تسجيل الدخول</button><button id="signOutButton" class="hidden" onclick="signOut()">خروج</button></div><div id="settingsMenu" class="settings-menu hidden" role="menu" aria-label="إعدادات وصل"></div></header>
@@ -211,6 +226,14 @@ main{max-width:none!important;margin:0!important;padding:0!important}
 <section id="admin" class="hidden"><h2 class="section-title">لوحة إدارة وصل</h2><div id="adminAccess" class="notice">التحقق من الصلاحيات...</div><div class="tabs" id="adminTabs"></div><div id="adminContent"></div></section>
 <section id="auth" class="hidden authbox"><div class="panel"><h2>الدخول إلى وصل</h2><div class="tabs"><button class="tab active" onclick="authMode('login',this)">دخول</button><button class="tab" onclick="authMode('signup',this)">إنشاء حساب</button></div><label class="field">البريد الإلكتروني<input id="authEmail" type="email" autocomplete="email"></label><label class="field">كلمة المرور<input id="authPassword" type="password" autocomplete="current-password"></label><label class="field hidden" id="nameField">الاسم الكامل<input id="authName" autocomplete="name"></label><button class="primary" id="authSubmit" onclick="submitAuth()">تسجيل الدخول</button><p class="muted">تسجيل حساب العميل لا يمنح أي صلاحيات إدارية أو صلاحيات تاجر.</p></div></section>
 <section id="mfa" class="hidden authbox"><div class="panel"><h2>حماية حساب الإدارة</h2><p id="mfaText">يلزم إعداد المصادقة الثنائية قبل دخول لوحة الإدارة.</p><div id="qrBox" class="qr"></div><p id="secretText" class="muted"></p><label class="field">رمز تطبيق المصادقة (6 أرقام)<input id="totpCode" inputmode="numeric" maxlength="6"></label><button class="primary" onclick="verifyTotp()">تحقق وتابع</button><p class="muted">لا ترسل الرمز لأي شخص. لا تحفظ وصل صورة الوجه أو بصمتك الحيوية.</p></div></section>
+
+<button id="waslAssistantFab" class="wa-fab" type="button" onclick="toggleWaslAssistant()">مجيب وصل الذكي</button>
+<section id="waslAssistantPanel" class="wa-panel hidden" aria-label="مجيب وصل الذكي">
+  <div class="wa-head"><strong>مجيب وصل الذكي</strong><button type="button" aria-label="إغلاق" onclick="toggleWaslAssistant(false)">×</button></div>
+  <div id="waslAssistantMessages" class="wa-messages" aria-live="polite"><div class="wa-msg bot">مرحباً بك في وصل. اسألني عن المنتجات والأسعار والتوفر وطريقة التسوق.</div></div>
+  <div class="wa-compose"><input id="waslAssistantInput" type="text" maxlength="1200" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendWaslAssistant()}"><button id="waslAssistantSend" type="button" onclick="sendWaslAssistant()">إرسال</button></div>
+</section>
+
 </main><footer class="footer">وصل WASL © 2026 — بيئة اختبار قبل الإطلاق الرسمي.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
 <script>
@@ -306,6 +329,42 @@ async function lookupDelegate(){try{let r=await sb.rpc('admin_find_user_by_email
 async function grantDelegate(){try{if(!foundDelegate)throw Error('ابحث عن المستخدم أولاً');let permissions=[...document.querySelectorAll('.delegatePerm:checked')].map(x=>x.value);if(!permissions.length)throw Error('اختر صلاحية واحدة على الأقل');let r=await sb.rpc('admin_grant_delegation',{p_user_id:foundDelegate.user_id,p_permissions:permissions});if(r.error)throw r.error;foundDelegate=null;say('تم منح الصلاحيات المحددة','good');loadDelegations();}catch(e){say(e.message,'bad');}}
 async function loadDelegations(){let box=$('delegationList');if(!box)return;let r=await sb.rpc('admin_list_delegations');if(r.error){box.textContent=r.error.message;return;}box.innerHTML='<h4>المديرون المفوضون</h4>'+((r.data||[]).map(d=>'<div class="cartline"><div><b>'+esc(d.email)+'</b><div class="muted">'+(d.is_active?'نشط':'موقوف')+' — '+esc((d.permissions||[]).join('، '))+'</div></div><button class="danger" onclick="revokeDelegate(this.dataset.id)" data-id="'+d.user_id+'">سحب التفويض</button></div>').join('')||'لا يوجد مديرون مفوضون بعد.');}
 async function revokeDelegate(id){if(!confirm('هل تريد سحب تفويض هذا المدير؟'))return;let r=await sb.rpc('admin_revoke_delegation',{p_user_id:id});if(r.error)say(r.error.message,'bad');else{say('تم سحب التفويض','good');loadDelegations();}}
+
+let waslAssistantHistory=[];
+function toggleWaslAssistant(force){
+  const panel=$('waslAssistantPanel');
+  if(!user){say('سجّل الدخول أولاً لاستخدام المجيب الذكي.','bad');openAuth();return;}
+  const show=typeof force==='boolean'?force:panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!show);
+  if(show)setTimeout(()=>$('waslAssistantInput')?.focus(),50);
+}
+function appendWaslAssistantMessage(role,content){
+  const box=$('waslAssistantMessages'),node=document.createElement('div');
+  node.className='wa-msg '+(role==='user'?'user':'bot');
+  node.textContent=String(content||'');
+  box.appendChild(node);box.scrollTop=box.scrollHeight;
+}
+async function sendWaslAssistant(){
+  const field=$('waslAssistantInput'),button=$('waslAssistantSend'),message=field.value.trim();
+  if(!message)return;
+  if(!user){say('سجّل الدخول أولاً لاستخدام المجيب الذكي.','bad');openAuth();return;}
+  const previous=waslAssistantHistory.slice(-8);
+  field.value='';appendWaslAssistantMessage('user',message);
+  waslAssistantHistory.push({role:'user',content:message});
+  button.disabled=true;button.textContent='...';
+  try{
+    const {data,error}=await sb.functions.invoke('wasl-assistant',{body:{message,history:previous}});
+    if(error)throw error;
+    if(data?.error)throw Error(data.error);
+    const answer=data?.answer||'لم تصل إجابة. حاول مرة أخرى.';
+    appendWaslAssistantMessage('assistant',answer);
+    waslAssistantHistory.push({role:'assistant',content:answer});
+  }catch(e){
+    const msg=e?.message||'تعذر الاتصال بالمجيب الذكي حالياً.';
+    appendWaslAssistantMessage('assistant',msg);
+  }finally{button.disabled=false;button.textContent='إرسال';field.focus();}
+}
+
 async function init(){let r=await sb.auth.getSession();session=r.data.session;user=session?.user||null;if(user){try{await afterLogin();}catch(e){say(e.message||'تعذر تحميل الحساب','bad');}}else{await loadPublic().catch(e=>say('تعذر تحميل المتجر: '+e.message,'bad'));}sb.auth.onAuthStateChange(async(event,s)=>{session=s;user=s?.user||null;if(event==='SIGNED_OUT'){access={is_primary_admin:false,is_delegate:false,permissions:[],is_approved_seller:false};$('authButton').classList.remove('hidden');$('signOutButton').classList.add('hidden');$('adminNav').classList.add('hidden');} });}
 init();
 </script>
