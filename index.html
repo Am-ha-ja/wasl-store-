@@ -122,14 +122,17 @@ input:focus,select:focus,textarea:focus{outline:3px solid #1d765e20;border-color
 </style>
 
 <style id="wasl-gold-blue-benefit-frames">
-.wasl-welcome-new-copy{padding:24px 14px 28px;background:linear-gradient(120deg,#edf5ff 0%,#f1edff 52%,#e8e9ff 100%)}
-.wasl-welcome-new-copy h1{max-width:980px;margin:0 auto 20px;padding:0 8px;color:#173f83;font-size:clamp(22px,3.5vw,34px);font-weight:950;line-height:1.65;text-shadow:0 1px 0 #fff}
-.wasl-benefit-frames{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:14px;max-width:1000px;margin:0 auto}
-.wasl-benefit-frames span{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-width:175px;min-height:64px;padding:13px 25px;border:2px solid #d7b65d;border-radius:17px;background:linear-gradient(120deg,#1768b5 0%,#365fc0 48%,#7445b8 100%);box-shadow:0 7px 18px #293f8730,inset 0 1px 0 #ffffff65;color:#fff;font-size:19px;font-weight:900;letter-spacing:.1px}
-.wasl-benefit-frames span:before,.wasl-benefit-frames span:after{content:"✦";position:absolute;z-index:2;color:#fff4b6;font-size:12px;text-shadow:0 0 5px #fff,0 0 11px #ffe78a;pointer-events:none}
+.wasl-welcome-new-copy{padding:25px 14px 30px;background:linear-gradient(120deg,#f5f8fc 0%,#f1f0fa 52%,#f8f5ec 100%)}
+.wasl-welcome-new-copy h1{max-width:920px;margin:0 auto 5px;padding:0 8px;color:#183b59;font-size:clamp(21px,3vw,29px);font-weight:850;line-height:1.55;letter-spacing:0;text-shadow:none}
+.wasl-welcome-tagline{margin:0 auto 20px;color:#987536;font-size:clamp(15px,2vw,19px);font-weight:750;line-height:1.7}
+.wasl-benefit-frames{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:13px;max-width:1000px;margin:0 auto}
+.wasl-benefit-frames span{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-width:180px;min-height:62px;padding:13px 24px;border:1.5px solid #d4b66e;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f2f6fb 100%);box-shadow:0 7px 19px #263e5b12,inset 0 1px 0 #fff;color:#244d70;font-size:18px;font-weight:850;letter-spacing:0}
+.wasl-benefit-frames span:before,.wasl-benefit-frames span:after{content:"✦";position:absolute;z-index:2;color:#c39b45;font-size:11px;text-shadow:0 0 5px #f8e7b7;pointer-events:none}
 .wasl-benefit-frames span:before{top:5px;inset-inline-start:8px}
 .wasl-benefit-frames span:after{bottom:5px;inset-inline-end:9px;font-size:9px}
-@media(max-width:700px){.wasl-welcome-new-copy{padding:18px 10px 22px}.wasl-welcome-new-copy h1{font-size:22px;line-height:1.7;margin-bottom:15px}.wasl-benefit-frames{gap:9px}.wasl-benefit-frames span{min-width:calc(50% - 6px);min-height:55px;padding:10px 13px;font-size:16px;border-radius:14px}.wasl-benefit-frames span:last-child{min-width:70%}}
+.wasl-benefit-frames span:nth-child(2){background:linear-gradient(145deg,#f4f5ff,#fff);color:#4d4a83}
+.wasl-benefit-frames span:nth-child(3){background:linear-gradient(145deg,#f2f8f6,#fff);color:#286452}
+@media(max-width:700px){.wasl-welcome-new-copy{padding:19px 10px 23px}.wasl-welcome-new-copy h1{font-size:21px;line-height:1.6;margin-bottom:4px}.wasl-welcome-tagline{font-size:15px;margin-bottom:15px}.wasl-benefit-frames{gap:9px}.wasl-benefit-frames span{min-width:calc(50% - 6px);min-height:54px;padding:10px 13px;font-size:15px;border-radius:13px}.wasl-benefit-frames span:last-child{min-width:70%}}
 </style>
 
 </head>
@@ -138,7 +141,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #1d765e20;border-color
 <main>
 <div id="message" class="notice hidden"></div>
 <section id="shop">
-<div class="hero wasl-shopping-hero wasl-new-welcome"><div class="hero-gallery" aria-label="واجهة التسوق في وصل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="واجهة متجر وصل للأجهزة الكهربائية والمنزلية" loading="eager"></div></div><div class="wasl-welcome-copy wasl-welcome-new-copy"><h1>اشتري من تجار الجملة في العراق بسعر قريب من سعر الجملة</h1><div class="wasl-benefit-frames" aria-label="مميزات التسوق في وصل"><span>تجربة جديدة</span><span>خيارات كثيرة</span><span>مواد متنوعة</span></div></div></div>
+<div class="hero wasl-shopping-hero wasl-new-welcome"><div class="hero-gallery" aria-label="واجهة التسوق في وصل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="واجهة متجر وصل للأجهزة الكهربائية والمنزلية" loading="eager"></div></div><div class="wasl-welcome-copy wasl-welcome-new-copy"><h1>تسوّق من تجار الجملة في العراق</h1><p class="wasl-welcome-tagline">أسعار أقرب إلى الجملة… وقيمة أكبر لمشترياتك</p><div class="wasl-benefit-frames" aria-label="مميزات التسوق في وصل"><span>تسوّق بسهولة</span><span>خيارات تلائمك</span><span>تشكيلة متنوعة</span></div></div></div>
 <div class="row between"><h2 class="section-title">الأقسام</h2><input id="search" style="max-width:260px" placeholder="ابحث عن منتج..." oninput="renderProducts()"></div>
 <div id="categories" class="cats"></div><div id="products" class="grid"></div>
 <div class="panel" style="margin-top:18px"><h3>قنوات وصل الرسمية</h3><div id="socialLinks" class="row"><span class="muted">جارٍ التحميل...</span></div><div id="publicContactNumbers" class="row" style="margin-top:12px"><span class="muted">أرقام التواصل المعتمدة ستظهر هنا.</span></div></div>
