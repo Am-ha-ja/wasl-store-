@@ -100,13 +100,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid #1d765e20;border-color
 
 <style id="wasl-header-no-brand">header{justify-content:flex-end}</style>
 <style id="wasl-header-logo-image">.brand-image{display:block;width:230px;height:142px;object-fit:contain;background:#000;border:1px solid #000;border-radius:10px;box-shadow:0 3px 14px #061f1930;flex:0 0 auto}@media(max-width:650px){header{justify-content:center}.brand-image{width:175px;height:112px}.head-actions{justify-content:center}}</style>
+<style id="wasl-image-only-welcome">
+.hero.wasl-shopping-hero{display:block;min-height:0;padding:18px;background:linear-gradient(125deg,#fffaf0,#f1e3cc)}
+.hero.wasl-shopping-hero .hero-gallery{width:100%;max-width:none;height:clamp(340px,48vw,590px);margin:0}
+.hero.wasl-shopping-hero .hero-photo-market{border-radius:22px}
+.hero.wasl-shopping-hero .hero-photo-market img{object-fit:contain;object-position:center;background:#fffaf0}
+@media(max-width:700px){.hero.wasl-shopping-hero{padding:10px}.hero.wasl-shopping-hero .hero-gallery{height:clamp(300px,86vw,440px)}.hero.wasl-shopping-hero .hero-photo-market{border-radius:16px}}
+</style>
 </head>
 <body>
 <header><img class="brand-image" src="assets/wasl-logo.webp?v=2" alt="شعار وصل WASL"><div class="head-actions"><button onclick="go('shop')">المتجر</button><button onclick="go('cart')">السلة <span id="cartCount">0</span></button><button onclick="go('account')">حسابي</button><button id="settingsToggle" onclick="toggleSettingsMenu()" aria-haspopup="true" aria-expanded="false">⚙️ الإعدادات</button><button onclick="go('seller')">بوابة التاجر</button><button id="adminNav" class="hidden" onclick="go('admin')">الإدارة</button><button id="authButton" onclick="openAuth()">تسجيل الدخول</button><button id="signOutButton" class="hidden" onclick="signOut()">خروج</button></div><div id="settingsMenu" class="settings-menu hidden" role="menu" aria-label="إعدادات وصل"></div></header>
 <main>
 <div id="message" class="notice hidden"></div>
 <section id="shop">
-<div class="hero wasl-shopping-hero"><div class="hero-content"><span class="hero-kicker">تسوّق من تجار العراق</span><p>اكتشف منتجات التجار العراقيين، قارن الأسعار، واختر ما يناسبك بسهولة. تجربة تسوق موثوقة تبدأ من هنا.</p><div class="hero-points"><span>✦ أسعار منافسة</span><span>✦ خيارات متنوعة</span><span>✦ تجربة أسهل</span></div></div><div class="hero-gallery" aria-label="سوق وصل المتكامل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="سوق وصل المتكامل: تسوق البقالة والإلكترونيات والمكيفات والثلاجات والأجهزة المنزلية" loading="eager"></div></div></div></div>
+<div class="hero wasl-shopping-hero"><div class="hero-gallery" aria-label="سوق وصل المتكامل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="سوق وصل المتكامل: تسوق البقالة والإلكترونيات والمكيفات والثلاجات والأجهزة المنزلية" loading="eager"></div></div></div></div>
 <div class="row between"><h2 class="section-title">الأقسام</h2><input id="search" style="max-width:260px" placeholder="ابحث عن منتج..." oninput="renderProducts()"></div>
 <div id="categories" class="cats"></div><div id="products" class="grid"></div>
 <div class="panel" style="margin-top:18px"><h3>قنوات وصل الرسمية</h3><div id="socialLinks" class="row"><span class="muted">جارٍ التحميل...</span></div><div id="publicContactNumbers" class="row" style="margin-top:12px"><span class="muted">أرقام التواصل المعتمدة ستظهر هنا.</span></div></div>
