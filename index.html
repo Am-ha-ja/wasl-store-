@@ -230,7 +230,7 @@ main{max-width:none!important;margin:0!important;padding:0!important}
 <button id="waslAssistantFab" class="wa-fab" type="button" onclick="toggleWaslAssistant()">مجيب وصل الذكي</button>
 <section id="waslAssistantPanel" class="wa-panel hidden" aria-label="مجيب وصل الذكي">
   <div class="wa-head"><strong>مجيب وصل الذكي</strong><button type="button" aria-label="إغلاق" onclick="toggleWaslAssistant(false)">×</button></div>
-  <div id="waslAssistantMessages" class="wa-messages" aria-live="polite"><div class="wa-msg bot">مرحباً بك في وصل. اسألني عن المنتجات والأسعار والتوفر وطريقة التسوق.</div></div>
+  <div id="waslAssistantMessages" class="wa-messages" aria-live="polite"><div class="wa-msg bot">مرحباً بك في وصل. اسألني عن المنتجات والأسعار والتوفر وطريقة التسوق.</div><div class="wa-msg bot" style="font-size:11px;color:#66756c">لخصوصيتك، لا ترسل كلمات مرور أو رموز تحقق أو بيانات دفع. قد تُعالج رسالتك عبر خدمة ذكاء اصطناعي.</div></div>
   <div class="wa-compose"><input id="waslAssistantInput" type="text" maxlength="1200" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendWaslAssistant()}"><button id="waslAssistantSend" type="button" onclick="sendWaslAssistant()">إرسال</button></div>
 </section>
 
