@@ -135,20 +135,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid #1d765e20;border-color
 @media(max-width:700px){.wasl-welcome-new-copy{padding:19px 10px 23px}.wasl-welcome-new-copy h1{font-size:21px;line-height:1.6;margin-bottom:4px}.wasl-welcome-tagline{font-size:15px;margin-bottom:15px}.wasl-benefit-frames{gap:9px}.wasl-benefit-frames span{min-width:calc(50% - 6px);min-height:54px;padding:10px 13px;font-size:15px;border-radius:13px}.wasl-benefit-frames span:last-child{min-width:70%}}
 </style>
 
-<style id="wasl-approved-hero-fit">
-.hero.wasl-new-welcome{display:block;min-height:0;padding:0;margin:0;background:#fff;border:0;border-radius:0;box-shadow:none;overflow:visible}
-.hero.wasl-new-welcome .hero-gallery{display:block;width:100%;max-width:none;height:auto;aspect-ratio:480/276;margin:0;padding:0;line-height:0}
-.hero.wasl-new-welcome .hero-photo-market{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:480/276;left:auto;right:auto;top:auto;bottom:auto;transform:none;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#fff}
-.hero.wasl-new-welcome .hero-photo-market img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
-.hero.wasl-new-welcome .wasl-welcome-copy{display:none}
-</style>
 </head>
 <body>
 <header><img class="brand-image" src="assets/wasl-logo.webp?v=2" alt="شعار وصل WASL"><div class="head-actions"><button onclick="go('shop')">المتجر</button><button onclick="go('cart')">السلة <span id="cartCount">0</span></button><button onclick="go('account')">حسابي</button><button id="settingsToggle" onclick="toggleSettingsMenu()" aria-haspopup="true" aria-expanded="false">⚙️ الإعدادات</button><button onclick="go('seller')">بوابة التاجر</button><button id="adminNav" class="hidden" onclick="go('admin')">الإدارة</button><button id="authButton" onclick="openAuth()">تسجيل الدخول</button><button id="signOutButton" class="hidden" onclick="signOut()">خروج</button></div><div id="settingsMenu" class="settings-menu hidden" role="menu" aria-label="إعدادات وصل"></div></header>
 <main>
 <div id="message" class="notice hidden"></div>
 <section id="shop">
-<div class="hero wasl-shopping-hero wasl-new-welcome"><div class="hero-gallery" aria-label="واجهة التسوق في وصل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero-v2.webp?v=1" alt="واجهة متجر وصل للأجهزة الكهربائية والمنزلية" loading="eager"></div></div><div class="wasl-welcome-copy wasl-welcome-new-copy"><h1>تسوّق من تجار الجملة في العراق</h1><p class="wasl-welcome-tagline">أسعار أقرب إلى الجملة… وقيمة أكبر لمشترياتك</p><div class="wasl-benefit-frames" aria-label="مميزات التسوق في وصل"><span>تسوّق بسهولة</span><span>خيارات تلائمك</span><span>تشكيلة متنوعة</span></div></div></div>
+<div class="hero wasl-shopping-hero wasl-new-welcome"><div class="hero-gallery" aria-label="واجهة التسوق في وصل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="واجهة متجر وصل للأجهزة الكهربائية والمنزلية" loading="eager"></div></div><div class="wasl-welcome-copy wasl-welcome-new-copy"><h1>تسوّق من تجار الجملة في العراق</h1><p class="wasl-welcome-tagline">أسعار أقرب إلى الجملة… وقيمة أكبر لمشترياتك</p><div class="wasl-benefit-frames" aria-label="مميزات التسوق في وصل"><span>تسوّق بسهولة</span><span>خيارات تلائمك</span><span>تشكيلة متنوعة</span></div></div></div>
 <div class="row between"><h2 class="section-title">الأقسام</h2><input id="search" style="max-width:260px" placeholder="ابحث عن منتج..." oninput="renderProducts()"></div>
 <div id="categories" class="cats"></div><div id="products" class="grid"></div>
 <div class="panel" style="margin-top:18px"><h3>قنوات وصل الرسمية</h3><div id="socialLinks" class="row"><span class="muted">جارٍ التحميل...</span></div><div id="publicContactNumbers" class="row" style="margin-top:12px"><span class="muted">أرقام التواصل المعتمدة ستظهر هنا.</span></div></div>
