@@ -76,13 +76,19 @@ input:focus,select:focus,textarea:focus{outline:3px solid #1d765e20;border-color
 .hero-gallery-tag{background:#fffdf8;color:#315b49;border:1px solid #e9ddc9}
 @media(max-width:700px){.hero.wasl-shopping-hero{background:linear-gradient(145deg,#fffaf0,#f1e3cc)}}
 </style>
+
+<style id="wasl-integrated-market-hero">
+.hero-gallery .hero-photo-market{inset:0;width:100%;height:100%;left:0;right:0;top:0;bottom:0;transform:none;border-radius:22px;border:3px solid #fffdf8;box-shadow:0 18px 42px #604a2c35}
+.hero-gallery .hero-photo-market img{width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:700px){.hero-gallery{height:230px;max-width:100%}.hero-gallery .hero-photo-market{border-radius:16px}}
+</style>
 </head>
 <body>
 <header><div class="brand">وصل WASL<small>من الجملة إلى المستهلك</small></div><div class="head-actions"><button onclick="go('shop')">المتجر</button><button onclick="go('cart')">السلة <span id="cartCount">0</span></button><button onclick="go('account')">حسابي</button><button onclick="go('seller')">بوابة التاجر</button><button id="adminNav" class="hidden" onclick="go('admin')">الإدارة</button><button id="authButton" onclick="openAuth()">تسجيل الدخول</button><button id="signOutButton" class="hidden" onclick="signOut()">خروج</button></div></header>
 <main>
 <div id="message" class="notice hidden"></div>
 <section id="shop">
-<div class="hero wasl-shopping-hero"><div class="hero-content"><span class="hero-kicker">تسوّق من تجار العراق</span><h1>وصل… تسوّق أذكى، وسعر أقرب للجملة</h1><p>اكتشف منتجات التجار العراقيين، قارن الأسعار، واختر ما يناسبك بسهولة. تجربة تسوق موثوقة تبدأ من هنا.</p><div class="hero-points"><span>✦ أسعار منافسة</span><span>✦ خيارات متنوعة</span><span>✦ تجربة أسهل</span></div></div><div class="hero-gallery" aria-label="صور تسوق ومنتجات"><div class="hero-photo hero-photo-main"><img src="https://afzalelectronics.com/cdn/shop/files/home-appliances-1080x1080.png?crop=center&height=2048&v=1754121492&width=2048" alt="مجموعة أجهزة كهربائية منزلية تشمل ثلاجة ومكيف سبليت وغسالة" loading="lazy"></div><div class="hero-photo hero-photo-top"><img src="https://www.tvg.at/upload/large/large_62717d8d045f7d49367736c2_eae985e9abb345ba56fa6546b0e8988b55a4005a73692cc8d2a6f1f1b031dc15_62717de9.jpeg" alt="مكيف سبليت جداري حديث" loading="lazy"></div><div class="hero-photo hero-photo-bottom"><img src="https://www.elementappliances.com/cdn/shop/collections/Meta_Carousel_Ad_Refridgerator_1800x1800_9be637bd-d9a9-4ce8-8f51-29dd73aac7b8.png?v=1731360392&width=1000" alt="ثلاجة حديثة بتصميم ستانلس ستيل" loading="lazy"></div><div class="hero-gallery-tag">كل ما تحتاجه… في وصل</div></div></div>
+<div class="hero wasl-shopping-hero"><div class="hero-content"><span class="hero-kicker">تسوّق من تجار العراق</span><h1>وصل… تسوّق أذكى، وسعر أقرب للجملة</h1><p>اكتشف منتجات التجار العراقيين، قارن الأسعار، واختر ما يناسبك بسهولة. تجربة تسوق موثوقة تبدأ من هنا.</p><div class="hero-points"><span>✦ أسعار منافسة</span><span>✦ خيارات متنوعة</span><span>✦ تجربة أسهل</span></div></div><div class="hero-gallery" aria-label="سوق وصل المتكامل"><div class="hero-photo hero-photo-market"><img src="assets/wasl-market-hero.webp?v=1" alt="سوق وصل المتكامل: تسوق البقالة والإلكترونيات والمكيفات والثلاجات والأجهزة المنزلية" loading="eager"></div></div></div></div>
 <div class="row between"><h2 class="section-title">الأقسام</h2><input id="search" style="max-width:260px" placeholder="ابحث عن منتج..." oninput="renderProducts()"></div>
 <div id="categories" class="cats"></div><div id="products" class="grid"></div>
 <div class="panel" style="margin-top:18px"><h3>قنوات وصل الرسمية</h3><div id="socialLinks" class="row"><span class="muted">جارٍ التحميل...</span></div></div>
