@@ -305,6 +305,9 @@ let waslAdsCache=[];
 let waslAdIndex=0;
 let waslAdEditId=null;
 let waslAdTickerTimer=null;
+function waslReadAds(value){
+ try{const parsed=typeof value==='string'?JSON.parse(value):value;return Array.isArray(parsed?.ads)?parsed.ads:[];}catch(e){console.warn('صيغة إعدادات الشريط غير صالحة',e);return [];}
+}
 function waslAdIsActive(ad){
  const now=Date.now();
  return ad&&ad.status==='active'&&(!ad.starts_at||new Date(ad.starts_at).getTime()<=now)&&(!ad.ends_at||new Date(ad.ends_at).getTime()>=now);
@@ -341,7 +344,7 @@ async function loadPublicAds(){
  try{
   const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').eq('is_public',true).maybeSingle();
   if(r.error)throw r.error;
-  waslAdsCache=Array.isArray(r.data?.value?.ads)?r.data.value.ads:[];
+  waslAdsCache=waslReadAds(r.data?.value);
   renderWaslAdTicker();
  }catch(e){console.warn('تعذر تحميل شريط إعلانات وصل',e);}
 }
@@ -371,10 +374,13 @@ function resetWaslAdForm(){
  const b=$('waslAdSaveBtn');if(b)b.textContent='حفظ جميع إعدادات الإعلان';
 }
 async function persistWaslAds(nextAds){
+ if(!user)throw Error('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
  const payload={setting_key:'ads.marquee',section:'marketing',title:'الشريط الإعلاني',description:'إعلانات الشريط المتحرك في واجهة وصل',value:{ads:nextAds},is_public:true,updated_by:user.id,updated_at:new Date().toISOString()};
- const r=await sb.from('platform_settings').upsert(payload,{onConflict:'setting_key'});
+ const r=await sb.from('platform_settings').upsert(payload,{onConflict:'setting_key'}).select('value').single();
  if(r.error)throw r.error;
- waslAdsCache=nextAds;
+ const savedAds=waslReadAds(r.data?.value);
+ if(JSON.stringify(savedAds)!==JSON.stringify(nextAds))throw Error('لم يتأكد النظام من حفظ جميع إعدادات الإعلان. أعد المحاولة.');
+ waslAdsCache=savedAds;
  waslAdIndex=0;
  renderWaslAdTicker();
 }
@@ -383,11 +389,12 @@ async function saveWaslAd(){
   const ad=waslAdFormValue();
   const current=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();
   if(current.error)throw current.error;
-  const ads=Array.isArray(current.data?.value?.ads)?current.data.value.ads.slice():[];
+  const ads=waslReadAds(current.data?.value).slice();
   const i=ads.findIndex(x=>x.id===ad.id);
   if(i>=0)ads[i]=ad;else ads.push(ad);
   await persistWaslAds(ads);
-  say(waslAdEditId?'تم تحديث الإعلان.':'تمت إضافة الإعلان ونشر إعداداته.','good');
+  const wasEditing=!!waslAdEditId;
+  say(wasEditing?'تم حفظ جميع تعديلات الإعلان بنجاح.':'تم حفظ الإعلان وجميع إعداداته بنجاح.','good');
   resetWaslAdForm();await renderWaslAdsAdmin();
  }catch(e){say(e.message||'تعذر حفظ الإعلان.','bad');}
 }
@@ -395,7 +402,7 @@ async function renderWaslAdsAdmin(){
  const box=$('adminContent');
  const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();
  if(r.error)throw r.error;
- waslAdsCache=Array.isArray(r.data?.value?.ads)?r.data.value.ads:[];
+ waslAdsCache=waslReadAds(r.data?.value);
  const rows=waslAdsCache.slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)).map(ad=>'<div class="cartline"><div style="min-width:0;flex:1"><b>'+esc(ad.text||'إعلان بدون نص')+'</b><div class="muted">'+(ad.status==='active'?'مفعّل':'مسودة / متوقف')+' · ترتيب '+Number(ad.sort_order||0)+' · '+Number(ad.speed_seconds||22)+' ثانية للحركة</div><div class="muted">الخلفية '+esc(ad.background_color||'#e8f2df')+' · الحروف '+esc(ad.text_color||'#174c36')+'</div></div><div class="row"><button class="soft" data-id="'+esc(ad.id)+'" onclick="editWaslAd(this.dataset.id)">تعديل</button><button class="soft" data-id="'+esc(ad.id)+'" onclick="toggleWaslAd(this.dataset.id)">'+(ad.status==='active'?'إيقاف':'تفعيل')+'</button><button class="danger" data-id="'+esc(ad.id)+'" onclick="deleteWaslAd(this.dataset.id)">حذف</button></div></div>').join('')||'<p class="muted">لا توجد إعلانات بعد. أضف إعلانك الأول من النموذج.</p>';
  box.innerHTML='<div class="panel"><h3>إدارة الشريط الإعلاني</h3><p class="muted">الإعلان يظهر أسفل صورة الترحيب. الكلمات تتحرك من اليسار إلى اليمين، والإعلانات المفعّلة تظهر بالتتابع. الإعلانات ذات المواعيد المحددة تنشط وتنتهي تلقائياً.</p><div class="form"><label class="field full">نص الإعلان الطويل<textarea id="waslAdText" rows="3" oninput="waslAdPreview()" placeholder="اكتب الإعلان كاملاً؛ سيظهر متحركاً من اليسار إلى اليمين"></textarea></label><label class="field">لون خلفية الشريط<input id="waslAdBg" type="color" value="#e8f2df" oninput="waslAdPreview()"></label><label class="field">لون الحروف<input id="waslAdColor" type="color" value="#174c36" oninput="waslAdPreview()"></label><label class="field full">كلمات تريد تمييزها بلون مختلف (افصل بينها بفاصلة)<input id="waslAdHighlights" oninput="waslAdPreview()" placeholder="مثال: خصم, عرض خاص, وصل"></label><label class="field">لون الكلمات المميزة<input id="waslAdHighlightColor" type="color" value="#c17b16" oninput="waslAdPreview()"></label><label class="field">سرعة الحركة (ثواني للدورة)<select id="waslAdSpeed" onchange="waslAdPreview()"><option value="10">سريعة جداً</option><option value="15">سريعة</option><option value="22" selected>متوسطة</option><option value="30">هادئة</option><option value="45">بطيئة</option></select></label><label class="field">حجم الخط<select id="waslAdSize" onchange="waslAdPreview()"><option value="14">صغير</option><option value="16">متوسط</option><option value="18" selected>كبير</option><option value="20">كبير جداً</option><option value="22">أكبر</option></select></label><label class="field">ترتيب الظهور<input id="waslAdOrder" type="number" min="0" oninput="waslAdPreview()" value="'+(waslAdsCache.length+1)+'"></label><label class="field">حالة الإعلان<select id="waslAdStatus" onchange="waslAdPreview()"><option value="active">مفعّل</option><option value="draft">مسودة / متوقف</option></select></label><label class="field">بداية العرض (اختياري)<input id="waslAdStart" type="datetime-local" onchange="waslAdPreview()"></label><label class="field">نهاية العرض (اختياري)<input id="waslAdEnd" type="datetime-local" onchange="waslAdPreview()"></label></div><div id="waslAdPreview" class="wasl-ad-preview" style="margin-top:12px">معاينة الإعلان</div><div class="row" style="margin-top:12px"><button class="soft" onclick="waslAdPreview()">معاينة</button><button class="green" id="waslAdSaveBtn" onclick="saveWaslAd()">حفظ جميع إعدادات الإعلان</button><button class="soft" onclick="resetWaslAdForm()">تفريغ الحقول</button></div></div><div class="panel" style="margin-top:12px"><h3>الإعلانات الحالية</h3>'+rows+'</div>';
 }
@@ -408,14 +415,15 @@ function editWaslAd(id){
  $('waslAdStart').value=ad.starts_at?new Date(ad.starts_at).toISOString().slice(0,16):'';
  $('waslAdEnd').value=ad.ends_at?new Date(ad.ends_at).toISOString().slice(0,16):'';
  $('waslAdSaveBtn').textContent='حفظ جميع التعديلات';
+ waslAdPreview();
  $('waslAdText').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function toggleWaslAd(id){
- try{const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();if(r.error)throw r.error;const ads=(r.data?.value?.ads||[]).map(a=>a.id===id?{...a,status:a.status==='active'?'draft':'active'}:a);await persistWaslAds(ads);await renderWaslAdsAdmin();say('تم تحديث حالة الإعلان.','good');}catch(e){say(e.message||'تعذر تغيير الحالة.','bad');}
+ try{const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();if(r.error)throw r.error;const ads=waslReadAds(r.data?.value).map(a=>a.id===id?{...a,status:a.status==='active'?'draft':'active'}:a);await persistWaslAds(ads);await renderWaslAdsAdmin();say('تم تحديث حالة الإعلان.','good');}catch(e){say(e.message||'تعذر تغيير الحالة.','bad');}
 }
 async function deleteWaslAd(id){
  if(!confirm('هل تريد حذف هذا الإعلان نهائياً؟'))return;
- try{const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();if(r.error)throw r.error;const ads=(r.data?.value?.ads||[]).filter(a=>a.id!==id);await persistWaslAds(ads);await renderWaslAdsAdmin();say('تم حذف الإعلان.','good');}catch(e){say(e.message||'تعذر حذف الإعلان.','bad');}
+ try{const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();if(r.error)throw r.error;const ads=waslReadAds(r.data?.value).filter(a=>a.id!==id);await persistWaslAds(ads);await renderWaslAdsAdmin();say('تم حذف الإعلان.','good');}catch(e){say(e.message||'تعذر حذف الإعلان.','bad');}
 }
 
 async function loadPublic(){await refreshRewardHeaderSettings();let c=await sb.from('categories').select('id,name,parent_id,sort_order').eq('active',true).order('sort_order');if(c.error)throw c.error;categories=c.data||[];let p=await sb.from('products').select('id,name,description,price,quantity_price,category_id,seller_id,seller_name,image_url,stock_quantity,min_order_quantity,max_order_quantity,warranty,warranty_provider,warranty_duration,after_sales_service,is_demo').eq('active',true).order('created_at',{ascending:false});if(p.error)throw p.error;products=p.data||[];const imageRows=await sb.from('product_images').select('product_id,image_url,sort_order,is_primary').order('sort_order');if(imageRows.error)throw imageRows.error;const imageMap={};(imageRows.data||[]).forEach(x=>(imageMap[x.product_id]||(imageMap[x.product_id]=[])).push(x));products.forEach(x=>{x.gallery=imageMap[x.id]||[];});products.forEach(x=>{if(x.gallery.length){const main=x.gallery.find(z=>z.is_primary)||x.gallery[0];x.image_url=main.image_url;}});productRatings={};sellerRatings={};let [pr,sr]=await Promise.all([sb.from('product_reviews').select('product_id,rating').eq('status','published'),sb.from('seller_reviews').select('seller_user_id,rating').eq('status','published')]);(pr.data||[]).forEach(x=>{let a=productRatings[x.product_id]||(productRatings[x.product_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});(sr.data||[]).forEach(x=>{let a=sellerRatings[x.seller_user_id]||(sellerRatings[x.seller_user_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});let s=await sb.from('platform_social_links').select('platform_key,display_name,url,icon_name').eq('enabled',true).order('sort_order');socials=s.data||[];renderCategories();renderProducts();renderSocials();renderPublicContactNumbers();renderCart();await loadPublicAds();}
