@@ -296,7 +296,7 @@ let referralCodeFromLink=(new URLSearchParams(location.search).get('ref')||'').t
 let session=null,user=null,foundDelegate=null,access={is_primary_admin:false,is_delegate:false,permissions:[],is_approved_seller:false};
 function readCartItems(){try{const v=JSON.parse(localStorage.getItem('wasl_cart_items')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function persistCartItems(){try{localStorage.setItem('wasl_cart_items',JSON.stringify(cartItems));}catch(e){}}
-let categories=[],products=[],socials=[],productRatings={},sellerRatings={},cartItems=readCartItems(),authKind='login',pendingFactor=null,pendingEnrollment=null,adminTab='overview';
+let categories=[],products=[],socials=[],productRatings={},sellerRatings={},approvedSellers={},cartItems=readCartItems(),authKind='login',pendingFactor=null,pendingEnrollment=null,adminTab='overview';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('en-US')+' د.ع';
