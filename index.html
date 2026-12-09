@@ -361,8 +361,15 @@ async function loadPublicAds(){
   const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').eq('is_public',true).maybeSingle();
   if(r.error)throw r.error;
   waslAdsCache=waslReadAds(r.data?.value);
+  if(!waslAdsCache.some(waslAdIsActive)){
+   waslAdsCache=[{id:'welcome-fallback',text:'مرحباً بكم في وصل • تسوّقوا من تجار العراق واستمتعوا بعروض وأسعار مميزة • من الجملة إلى المستهلك',status:'active',background_color:'#d5ffd3',text_color:'#00000c',highlight_words:'وصل,عروض,أسعار مميزة',highlight_color:'#0b7d00',font_size:14,speed_seconds:22,sort_order:1}];
+  }
   renderWaslAdTicker();
- }catch(e){console.warn('تعذر تحميل شريط إعلانات وصل',e);}
+ }catch(e){
+  console.warn('تعذر تحميل شريط إعلانات وصل؛ سيتم عرض الإعلان الاحتياطي',e);
+  waslAdsCache=[{id:'welcome-fallback',text:'مرحباً بكم في وصل • تسوّقوا من تجار العراق واستمتعوا بعروض وأسعار مميزة • من الجملة إلى المستهلك',status:'active',background_color:'#d5ffd3',text_color:'#00000c',highlight_words:'وصل,عروض,أسعار مميزة',highlight_color:'#0b7d00',font_size:14,speed_seconds:22,sort_order:1}];
+  renderWaslAdTicker();
+ }
 }
 function waslAdFormValue(){
  const text=$('waslAdText').value.trim();
@@ -452,7 +459,39 @@ async function deleteWaslAd(id){
  try{const r=await sb.from('platform_settings').select('value').eq('setting_key','ads.marquee').maybeSingle();if(r.error)throw r.error;const ads=waslReadAds(r.data?.value).filter(a=>a.id!==id);await persistWaslAds(ads);await renderWaslAdsAdmin();say('تم حذف الإعلان.','good');}catch(e){say(e.message||'تعذر حذف الإعلان.','bad');}
 }
 
-async function loadPublic(){await loadPublicAds();await refreshRewardHeaderSettings();await loadRewardsWorldSettings();let c=await sb.from('categories').select('id,name,parent_id,sort_order').eq('active',true).order('sort_order');if(c.error)throw c.error;categories=c.data||[];let p=await sb.from('products').select('id,name,description,price,quantity_price,category_id,seller_id,seller_name,image_url,stock_quantity,min_order_quantity,max_order_quantity,warranty,warranty_provider,warranty_duration,after_sales_service,is_demo,brand,model,manufacture_year,barcode').eq('active',true).order('created_at',{ascending:false});if(p.error)throw p.error;products=p.data||[];const imageRows=await sb.from('product_images').select('product_id,image_url,sort_order,is_primary').order('sort_order');if(imageRows.error)throw imageRows.error;const imageMap={};(imageRows.data||[]).forEach(x=>(imageMap[x.product_id]||(imageMap[x.product_id]=[])).push(x));products.forEach(x=>{x.gallery=imageMap[x.id]||[];});products.forEach(x=>{if(x.gallery.length){const main=x.gallery.find(z=>z.is_primary)||x.gallery[0];x.image_url=main.image_url;}});productRatings={};sellerRatings={};let [pr,sr]=await Promise.all([sb.from('product_reviews').select('product_id,rating').eq('status','published'),sb.from('seller_reviews').select('seller_user_id,rating').eq('status','published')]);(pr.data||[]).forEach(x=>{let a=productRatings[x.product_id]||(productRatings[x.product_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});(sr.data||[]).forEach(x=>{let a=sellerRatings[x.seller_user_id]||(sellerRatings[x.seller_user_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});let s=await sb.from('platform_social_links').select('platform_key,display_name,url,icon_name').eq('enabled',true).order('sort_order');socials=s.data||[];renderCategories();renderProducts();renderSocials();renderPublicContactNumbers();renderCart();}
+async function loadPublic(){
+ await loadPublicAds();
+ await refreshRewardHeaderSettings();
+ await loadRewardsWorldSettings();
+ const c=await sb.from('categories').select('id,name,parent_id,sort_order').eq('active',true).order('sort_order');
+ if(c.error)throw c.error;
+ categories=c.data||[];
+ renderCategories();
+ const p=await sb.from('products').select('id,name,description,price,quantity_price,category_id,seller_id,seller_name,image_url,stock_quantity,min_order_quantity,max_order_quantity,warranty,warranty_provider,warranty_duration,after_sales_service,is_demo,brand,model,manufacture_year,barcode').eq('active',true).order('created_at',{ascending:false});
+ if(p.error)throw p.error;
+ products=p.data||[];
+ const imageRows=await sb.from('product_images').select('product_id,image_url,sort_order,is_primary').order('sort_order');
+ if(imageRows.error)console.warn('Product gallery unavailable; using primary product images',imageRows.error);
+ const imageMap={};
+ (imageRows.data||[]).forEach(x=>(imageMap[x.product_id]||(imageMap[x.product_id]=[])).push(x));
+ products.forEach(x=>{x.gallery=imageMap[x.id]||[];});
+ products.forEach(x=>{if(x.gallery.length){const main=x.gallery.find(z=>z.is_primary)||x.gallery[0];x.image_url=main.image_url;}});
+ productRatings={};sellerRatings={};
+ const [pr,sr]=await Promise.all([
+  sb.from('product_reviews').select('product_id,rating').eq('status','published'),
+  sb.from('seller_reviews').select('seller_user_id,rating').eq('status','published')
+ ]);
+ if(pr.error)console.warn('Product ratings unavailable',pr.error);
+ if(sr.error)console.warn('Seller ratings unavailable',sr.error);
+ (pr.data||[]).forEach(x=>{let a=productRatings[x.product_id]||(productRatings[x.product_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});
+ (sr.data||[]).forEach(x=>{let a=sellerRatings[x.seller_user_id]||(sellerRatings[x.seller_user_id]={sum:0,count:0});a.sum+=Number(x.rating);a.count++;});
+ const socialResult=await sb.from('platform_social_links').select('platform_key,display_name,url,icon_name').eq('enabled',true).order('sort_order');
+ if(socialResult.error)console.warn('Social links unavailable',socialResult.error);
+ socials=socialResult.data||[];
+ renderCategories();renderProducts();renderSocials();
+ renderPublicContactNumbers().catch(e=>console.warn('Public contact numbers unavailable',e));
+ renderCart();
+}
 function renderCategories(){let out='<button class="cat active" onclick="filterCategory(0,this)">الكل</button>';categories.forEach(c=>out+='<button class="cat" onclick="filterCategory('+c.id+',this)">'+esc(c.name)+'</button>');$('categories').innerHTML=out;}
 let activeCategory=0;
 function filterCategory(id,b){activeCategory=id;document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts();}
