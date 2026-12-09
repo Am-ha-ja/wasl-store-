@@ -310,7 +310,41 @@ function openAdminSettings(){closeSettingsMenu();if(!isAdmin()||!can('settings.m
 function go(id){closeSettingsMenu();['shop','quantity','cart','account','seller','admin','auth','mfa','prizes','rewardCards'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='prizes')loadPublicPrizes();if(id==='rewardCards')loadMyRewardCards();if(id==='cart')renderCart();if(id==='account')loadAccount();if(id==='seller')renderSeller();if(id==='admin')loadAdmin();window.scrollTo({top:0,behavior:'smooth'});}
 function openAuth(){authMode('login');go('auth');}
 function authMode(m,btn){authKind=m;document.querySelectorAll('#auth .tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('nameField').classList.toggle('hidden',m!=='signup');$('rememberLoginWrap').classList.toggle('hidden',m!=='login');$('rememberLoginHint').classList.toggle('hidden',m!=='login');$('authSubmit').textContent=m==='login'?'تسجيل الدخول':'إنشاء حساب';if(m==='login'&&!$('authEmail').value){try{const saved=localStorage.getItem('wasl.remembered_login_email');if(saved){$('authEmail').value=saved;$('rememberLogin').checked=true;}}catch(e){console.warn('Remembered email unavailable',e);}}}
-async function submitAuth(){try{hideMessage();let email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)throw Error('أدخل البريد وكلمة المرور');let r;if(authKind==='signup'){r=await sb.auth.signUp({email,password,options:{data:{full_name:$('authName').value.trim()},emailRedirectTo:location.origin+location.pathname+(referralCodeFromLink?'?ref='+encodeURIComponent(referralCodeFromLink):'')}});if(r.error)throw r.error;if(!r.data.session){say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.','good');return;}}else{r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;try{if($('rememberLogin').checked)localStorage.setItem('wasl.remembered_login_email',email);else localStorage.removeItem('wasl.remembered_login_email');}catch(storageError){console.warn('Could not save remembered login preference',storageError);}}session=r.data.session;user=r.data.user;await afterLogin();}catch(e){say(e.message||'تعذر تسجيل الدخول','bad');}}
+let authSubmitting=false;
+async function submitAuth(){
+ if(authSubmitting)return;
+ authSubmitting=true;
+ const submitButton=$('authSubmit');
+ if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent='يرجى الانتظار…';}
+ try{
+  hideMessage();
+  let email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password)throw Error('أدخل البريد وكلمة المرور');
+  let r;
+  if(authKind==='signup'){
+   r=await sb.auth.signUp({email,password,options:{data:{full_name:$('authName').value.trim()},emailRedirectTo:location.origin+location.pathname+(referralCodeFromLink?'?ref='+encodeURIComponent(referralCodeFromLink):'')}});
+   if(r.error)throw r.error;
+   if(!r.data.session){say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.','good');return;}
+  }else{
+   r=await sb.auth.signInWithPassword({email,password});
+   if(r.error)throw r.error;
+   try{if($('rememberLogin').checked)localStorage.setItem('wasl.remembered_login_email',email);else localStorage.removeItem('wasl.remembered_login_email');}
+   catch(storageError){console.warn('Could not save remembered login preference',storageError);}
+  }
+  session=r.data.session;user=r.data.user;await afterLogin();
+ }catch(e){
+  const code=e?.code||e?.name||'';
+  const message=e?.status===429||code==='over_email_send_rate_limit'
+   ?'تم تجاوز حد إرسال رسائل التأكيد مؤقتاً. انتظر قليلاً قبل إعادة المحاولة، ولا تكرر الضغط على إنشاء الحساب.'
+   :code==='email_not_confirmed'
+   ?'الحساب موجود، لكن البريد الإلكتروني لم يُؤكَّد بعد. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.'
+   :(e.message||'تعذر تسجيل الدخول. حاول مرة أخرى.');
+  say(message,'bad');
+ }finally{
+  authSubmitting=false;
+  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText|| (authKind==='login'?'تسجيل الدخول':'إنشاء حساب');delete submitButton.dataset.originalText;}
+ }
+}
 async function signOut(){await sb.auth.signOut();session=null;user=null;favoriteProductIds.clear();favoritePendingIds.clear();access={is_primary_admin:false,is_delegate:false,permissions:[],is_approved_seller:false};$('authButton').classList.remove('hidden');$('signOutButton').classList.add('hidden');$('adminNav').classList.add('hidden');go('shop');say('تم تسجيل الخروج','good');}
 async function afterLogin(){if(!user){let r=await sb.auth.getUser();user=r.data.user;}if(!user)return;session=(await sb.auth.getSession()).data.session;if(referralCodeFromLink){try{await sb.rpc('wasl_referral_register',{p_code:referralCodeFromLink});}catch(e){console.warn('Referral registration unavailable',e);}referralCodeFromLink='';try{sessionStorage.removeItem('wasl_ref_code');}catch(e){}}$('authButton').classList.add('hidden');$('signOutButton').classList.remove('hidden');let a=await sb.rpc('get_my_wasl_access');if(a.error)throw a.error;access=a.data||access;$('adminNav').classList.toggle('hidden',!isAdmin());if(isAdmin()){let assurance=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;let factors=await sb.auth.mfa.listFactors();if(factors.error)throw factors.error;let verified=(factors.data.totp||[]).filter(x=>x.status==='verified');if(!verified.length){let en=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'WASL Admin Authenticator'});if(en.error)throw en.error;pendingEnrollment=en.data;pendingFactor=en.data.id;$('mfaText').textContent='امسح رمز QR بتطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator، ثم أدخل الرمز الذي يظهر.';$('qrBox').innerHTML=en.data.totp.qr_code;$('secretText').textContent='المفتاح اليدوي: '+en.data.totp.secret;go('mfa');return;}if(assurance.data.currentLevel!=='aal2'&&assurance.data.nextLevel==='aal2'){pendingFactor=verified[0].id;$('mfaText').textContent='أدخل الرمز الحالي من تطبيق المصادقة للمتابعة إلى لوحة الإدارة.';$('qrBox').innerHTML='';$('secretText').textContent='';go('mfa');return;}}$('adminNav').classList.toggle('hidden',!isAdmin());await loadPublic();await loadMyFavoriteIds();renderProducts();go('shop');say('مرحباً بك في وصل','good');}
 async function verifyTotp(){try{let code=$('totpCode').value.trim();if(!/^\d{6}$/.test(code)||!pendingFactor)throw Error('أدخل رمزاً صحيحاً من 6 أرقام');let ch=await sb.auth.mfa.challenge({factorId:pendingFactor});if(ch.error)throw ch.error;let v=await sb.auth.mfa.verify({factorId:pendingFactor,challengeId:ch.data.id,code});if(v.error)throw v.error;pendingFactor=null;pendingEnrollment=null;$('totpCode').value='';await sb.auth.refreshSession();await afterLogin();}catch(e){say(e.message||'فشل التحقق من المصادقة الثنائية','bad');}}
