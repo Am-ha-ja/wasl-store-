@@ -539,6 +539,13 @@ async function loadMyFavoriteIds(){
   favoriteProductIds=new Set((r.data||[]).map(x=>Number(x.product_id)));
  }catch(e){console.warn('تعذر تحميل مفضلة المستخدم',e);}
 }
+function adjustPublicLikeCount(delta){
+ const likes=$('waslLikesCount');
+ if(!likes)return;
+ const current=Number(String(likes.textContent||'').replace(/,/g,'').trim());
+ if(!Number.isFinite(current))return;
+ likes.textContent=Math.max(0,current+delta).toLocaleString('en-US');
+}
 function paintFavoriteButtons(id){
  document.querySelectorAll('[data-favorite-id="'+id+'"]').forEach(button=>{
   const liked=favoriteProductIds.has(Number(id));
@@ -554,9 +561,11 @@ async function favorite(id){
  id=Number(id);
  if(favoritePendingIds.has(id))return;
  const wasLiked=favoriteProductIds.has(id);
+ const countDelta=wasLiked?-1:1;
  favoritePendingIds.add(id);
  if(wasLiked)favoriteProductIds.delete(id);else favoriteProductIds.add(id);
  paintFavoriteButtons(id);
+ adjustPublicLikeCount(countDelta);
  try{
   const r=wasLiked
    ?await sb.from('product_favorites').delete().eq('user_id',user.id).eq('product_id',id)
@@ -565,6 +574,7 @@ async function favorite(id){
  }catch(e){
   if(wasLiked)favoriteProductIds.add(id);else favoriteProductIds.delete(id);
   paintFavoriteButtons(id);
+  adjustPublicLikeCount(-countDelta);
   say('تعذر حفظ الإعجاب. تحقق من الاتصال ثم حاول مجدداً.','bad');
   console.error('Product favorite update failed',e);
  }finally{favoritePendingIds.delete(id);}
