@@ -308,6 +308,11 @@ let waslAdTickerTimer=null;
 function waslReadAds(value){
  try{const parsed=typeof value==='string'?JSON.parse(value):value;return Array.isArray(parsed?.ads)?parsed.ads:[];}catch(e){console.warn('صيغة إعدادات الشريط غير صالحة',e);return [];}
 }
+function waslStableValue(value){
+ if(Array.isArray(value))return value.map(waslStableValue);
+ if(value&&typeof value==='object')return Object.keys(value).sort().reduce((out,key)=>{out[key]=waslStableValue(value[key]);return out;},{});
+ return value;
+}
 function waslAdIsActive(ad){
  const now=Date.now();
  return ad&&ad.status==='active'&&(!ad.starts_at||new Date(ad.starts_at).getTime()<=now)&&(!ad.ends_at||new Date(ad.ends_at).getTime()>=now);
@@ -379,7 +384,7 @@ async function persistWaslAds(nextAds){
  const r=await sb.from('platform_settings').upsert(payload,{onConflict:'setting_key'}).select('value').single();
  if(r.error)throw r.error;
  const savedAds=waslReadAds(r.data?.value);
- if(JSON.stringify(savedAds)!==JSON.stringify(nextAds))throw Error('لم يتأكد النظام من حفظ جميع إعدادات الإعلان. أعد المحاولة.');
+ if(JSON.stringify(waslStableValue(savedAds))!==JSON.stringify(waslStableValue(nextAds)))throw Error('لم يتأكد النظام من حفظ جميع إعدادات الإعلان. أعد المحاولة.');
  waslAdsCache=savedAds;
  waslAdIndex=0;
  renderWaslAdTicker();
@@ -398,14 +403,14 @@ async function saveWaslAdField(field){
   if(!ad){
    if(field!=='text')throw Error('لم يتم العثور على الإعلان. احفظ نص الإعلان أولاً.');
    ad={id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),text:raw.text,background_color:'#e8f2df',text_color:'#174c36',highlight_words:'',highlight_color:'#c17b16',speed_seconds:22,font_size:18,starts_at:null,ends_at:null,status:'active',sort_order:ads.length+1};
-   ads.push(ad);waslAdEditId=ad.id;
+   ads.push(ad);
   }else{
    if(field==='starts_at'&&raw.starts_at&&ad.ends_at&&new Date(ad.ends_at)<=new Date(raw.starts_at))throw Error('وقت نهاية الإعلان يجب أن يكون بعد وقت البداية.');
    if(field==='ends_at'&&raw.ends_at&&ad.starts_at&&new Date(raw.ends_at)<=new Date(ad.starts_at))throw Error('وقت نهاية الإعلان يجب أن يكون بعد وقت البداية.');
    ad={...ad,[field]:raw[field]};
    ads[ads.findIndex(a=>a.id===waslAdEditId)]=ad;
   }
-  await persistWaslAds(ads);waslAdsCache=ads;
+  await persistWaslAds(ads);waslAdsCache=ads;if(!waslAdEditId)waslAdEditId=ad.id;
   say('تم حفظ '+keys[field]+' بنجاح دون تغيير بقية إعدادات الإعلان.','good');
  }catch(e){say(e.message||'تعذر حفظ هذا الخيار.','bad');}
 }
@@ -425,7 +430,6 @@ function editWaslAd(id){
  $('waslAdStatus').value=ad.status||'draft';$('waslAdOrder').value=String(ad.sort_order||0);
  $('waslAdStart').value=ad.starts_at?new Date(ad.starts_at).toISOString().slice(0,16):'';
  $('waslAdEnd').value=ad.ends_at?new Date(ad.ends_at).toISOString().slice(0,16):'';
- $('waslAdSaveBtn').textContent='حفظ جميع التعديلات';
  waslAdPreview();
  $('waslAdText').scrollIntoView({behavior:'smooth',block:'center'});
 }
