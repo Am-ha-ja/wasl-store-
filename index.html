@@ -489,6 +489,10 @@ async function loadPublic(){
  const p=await sb.from('products').select('id,name,description,price,quantity_price,category_id,seller_id,seller_name,image_url,stock_quantity,min_order_quantity,max_order_quantity,warranty,warranty_provider,warranty_duration,after_sales_service,is_demo,brand,model,manufacture_year,barcode').eq('active',true).order('created_at',{ascending:false});
  if(p.error)throw p.error;
  products=p.data||[];
+ approvedSellers={};
+ const verifiedResult=await sb.rpc('wasl_public_approved_sellers');
+ if(verifiedResult.error)console.warn('Verified seller badges unavailable',verifiedResult.error);
+ (verifiedResult.data||[]).forEach(x=>{approvedSellers[x.seller_user_id]=x.store_name||'تاجر وصل معتمد';});
  const imageRows=await sb.from('product_images').select('product_id,image_url,sort_order,is_primary').order('sort_order');
  if(imageRows.error)console.warn('Product gallery unavailable; using primary product images',imageRows.error);
  const imageMap={};
